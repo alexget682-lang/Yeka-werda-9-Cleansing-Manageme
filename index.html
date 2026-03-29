@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeka Wereda 9 Cleansing Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #2D033B; font-family: sans-serif; transition: all 0.3s; }
+        .pink-main { background-color: #FF1493; }
+        .purple-card { background-color: #410B58; }
+        .success-popup { animation: popIn 0.5s ease-out; }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body class="text-white overflow-x-hidden">
+
+    <div class="fixed top-4 right-4 z-50">
+        <button onclick="toggleLanguage()" id="langBtn" class="bg-white text-[#2D033B] px-4 py-2 rounded-full font-black shadow-lg border-2 border-[#FF1493]">ENG</button>
+    </div>
+
+    <div id="landing" class="h-screen flex flex-col p-6">
+        <div class="mt-16 text-center">
+            <h1 id="mainTitle" class="text-3xl font-black text-[#FF1493] mb-10 uppercase tracking-tighter">የካ ወረዳ 9 ፅዳት አስተዳደር</h1>
+        </div>
+        <div class="space-y-4">
+            <button onclick="showView('mobilization')" id="btnMob" class="w-full py-6 pink-main rounded-[30px] font-black text-2xl shadow-xl active:scale-95 transition">የንቅናቄ ሪፖርት</button>
+            <button onclick="showView('awareness')" id="btnAwa" class="w-full py-6 bg-[#C147E9] rounded-[30px] font-black text-2xl shadow-xl active:scale-95 transition">የግንዛቤ ሪፖርት</button>
+            <div class="flex gap-4">
+                <button onclick="showView('admin')" id="btnAdmin" class="flex-1 py-4 purple-card rounded-2xl border-2 border-[#FF1493] text-[#FF1493] font-bold">አስተዳዳሪ</button>
+                <button onclick="showView('creator')" id="btnCreator" class="flex-1 py-4 purple-card rounded-2xl border-2 border-[#FF1493] text-[#FF1493] font-bold">ክሬተር</button>
+            </div>
+        </div>
+        <footer id="footerText" class="mt-auto py-6 text-center text-xs font-bold opacity-60 italic">Developer: Abebe Reda</footer>
+    </div>
+
+    <div id="mobilization" class="hidden min-h-screen p-6">
+        <div class="flex justify-between items-center mb-6 mt-10">
+            <h2 id="mobTitle" class="text-xl font-bold text-[#FF1493]">የንቅናቄ ሪፖርት</h2>
+            <button onclick="showView('landing')" class="backBtn px-4 py-2 bg-gray-700 rounded-full text-xs font-bold">ተመለስ / Back</button>
+        </div>
+        <div class="purple-card p-6 rounded-[35px] space-y-4">
+            <input type="number" oninput="playTypingSound()" id="inputCount" placeholder="የተሳታፊ ብዛት" class="w-full p-4 rounded-2xl bg-[#2D033B] border-2 border-[#FF1493] outline-none font-bold">
+            <input type="number" oninput="playTypingSound()" id="inputKg" placeholder="የተሰበሰበ ቆሻሻ (በኪ/ግ)" class="w-full p-4 rounded-2xl bg-[#2D033B] border-2 border-[#FF1493] outline-none font-bold">
+            <input type="text" oninput="playTypingSound()" id="inputBlock" placeholder="ብሎክ/ቀጠና" class="w-full p-4 rounded-2xl bg-[#2D033B] border-2 border-[#FF1493] outline-none font-bold">
+        </div>
+        <button onclick="sendFinalReport()" id="btnSend" class="w-full mt-8 py-6 pink-main rounded-[30px] font-black text-2xl shadow-xl">ሪፖርት ላክ</button>
+    </div>
+
+    <div id="success-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-6">
+        <div class="bg-white text-[#2D033B] p-10 rounded-[40px] text-center success-popup shadow-[0_0_50px_#FF1493]">
+            <div class="text-6xl mb-4">✅</div>
+            <h2 id="successTitle" class="text-2xl font-black mb-2">ሪፖርት ስላደረጉ እናመሰግናለን!</h2>
+            <p id="successSub" class="text-sm font-bold opacity-70 mb-6">መረጃው ለአስተዳደሩ ተልኳል።</p>
+            <button onclick="closeSuccess()" id="btnOk" class="pink-main text-white px-10 py-3 rounded-full font-black tracking-widest uppercase">OK / እሺ</button>
+        </div>
+    </div>
+
+    <div id="admin" class="hidden min-h-screen p-6 mt-10">
+        <h2 id="adminTitle" class="text-2xl font-black text-[#FF1493] mb-6 text-center">የአስተዳዳሪ ገፅ</h2>
+        <div id="notif-area" class="space-y-3">
+            <p id="notifEmpty" class="text-center opacity-50 text-xs">አዲስ ሪፖርት ሲኖር እዚህ ይዘረዘራል...</p>
+        </div>
+        <button onclick="showView('landing')" class="w-full mt-10 py-4 border-2 border-white rounded-full font-bold uppercase">Back</button>
+    </div>
+
+    <script>
+        let currentLang = 'am';
+        const typeSound = new Audio('https://www.soundjay.com/communication/typewriter-key-1.mp3');
+
+        const translations = {
+            am: {
+                mainTitle: "የካ ወረዳ 9 ፅዳት አስተዳደር",
+                btnMob: "የንቅናቄ ሪፖርት",
+                btnAwa: "የግንዛቤ ሪፖርት",
+                btnAdmin: "አስተዳዳሪ",
+                btnCreator: "ክሬተር",
+                footer: "Developer: Abebe Reda",
+                mobTitle: "የንቅናቄ ሪፖርት",
+                inputCount: "የተሳታፊ ብዛት",
+                inputKg: "የተሰበሰበ ቆሻሻ (በኪ/ግ)",
+                inputBlock: "ብሎክ/ቀጠና",
+                btnSend: "ሪፖርት ላክ",
+                successTitle: "ሪፖርት ስላደረጉ እናመሰግናለን!",
+                successSub: "መረጃው ለአስተዳደሩ ተልኳል።",
+                adminTitle: "የአስተዳዳሪ ገፅ",
+                notifEmpty: "አዲስ ሪፖርት ሲኖር እዚህ ይዘረዘራል...",
+                langBtn: "ENG"
+            },
+            en: {
+                mainTitle: "Yeka Wereda 9 Cleansing Admin",
+                btnMob: "Mobilization Report",
+                btnAwa: "Awareness Report",
+                btnAdmin: "Administrator",
+                btnCreator: "Creator",
+                footer: "Developer: Abebe Reda",
+                mobTitle: "Mobilization Form",
+                inputCount: "Number of Participants",
+                inputKg: "Waste Collected (In Kg)",
+                inputBlock: "Block / Area Name",
+                btnSend: "Send Report",
+                successTitle: "Thank you for Reporting!",
+                successSub: "Information has been sent to admin.",
+                adminTitle: "Administrator Dashboard",
+                notifEmpty: "New reports will appear here...",
+                langBtn: "አማ"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'am' ? 'en' : 'am';
+            updateUI();
+        }
+
+        function updateUI() {
+            const t = translations[currentLang];
+            document.getElementById('mainTitle').innerText = t.mainTitle;
+            document.getElementById('btnMob').innerText = t.btnMob;
+            document.getElementById('btnAwa').innerText = t.btnAwa;
+            document.getElementById('btnAdmin').innerText = t.btnAdmin;
+            document.getElementById('btnCreator').innerText = t.btnCreator;
+            document.getElementById('footerText').innerText = t.footer;
+            document.getElementById('mobTitle').innerText = t.mobTitle;
+            document.getElementById('inputCount').placeholder = t.inputCount;
+            document.getElementById('inputKg').placeholder = t.inputKg;
+            document.getElementById('inputBlock').placeholder = t.inputBlock;
+            document.getElementById('btnSend').innerText = t.btnSend;
+            document.getElementById('successTitle').innerText = t.successTitle;
+            document.getElementById('successSub').innerText = t.successSub;
+            document.getElementById('adminTitle').innerText = t.adminTitle;
+            document.getElementById('notifEmpty').innerText = t.notifEmpty;
+            document.getElementById('langBtn').innerText = t.langBtn;
+        }
+
+        function playTypingSound() {
+            typeSound.currentTime = 0;
+            typeSound.play().catch(e => {}); 
+        }
+
+        function sendFinalReport() {
+            const time = new Date().toLocaleTimeString();
+            const notifArea = document.getElementById('notif-area');
+            const newNotif = document.createElement('div');
+            newNotif.className = "bg-white/10 p-4 rounded-2xl border-l-4 border-pink-500 mb-3";
+            const reportType = currentLang === 'am' ? 'ሪፖርት' : 'Report';
+            newNotif.innerHTML = `<p class='text-xs font-bold'>🔔 New ${reportType}</p><p class='text-[10px] opacity-60'>Time: ${time}</p>`;
+            notifArea.prepend(newNotif);
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+
+        function closeSuccess() {
+            document.getElementById('success-modal').classList.add('hidden');
+            showView('landing');
+        }
+
+        function showView(id) {
+            document.querySelectorAll('body > div:not(#success-modal):not(.fixed)').forEach(div => div.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // Initialize UI
+        updateUI();
+    </script>
+</body>
+</html>
